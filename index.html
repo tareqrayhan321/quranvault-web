@@ -27,7 +27,7 @@
 :root{
   --bg:#001a1e;--panel:#06282c;--panel2:#0a3338;--card:#073034;--line:#14545c;
   --text:#eef3f1;--sub:#9fc4c0;--gold:#b3a46b;--accent:#2dd4bf;--chip:#0d4046;
-  --ar-size:34px;--bn-size:19px;--ar-font:IndoPak;--bn-font:Bornomala;--logo-light:#eef3f1;
+  --ar-size:34px;--bn-size:19px;--ar-font:Amiri;--bn-font:Bornomala;--logo-light:#eef3f1;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -39,10 +39,12 @@ header .sp{flex:1}
 .hbtn{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 16px;font-family:Bornomala;font-size:16px;cursor:pointer}
 .hbtn:hover{border-color:var(--accent)}
 .hbtn.on{background:var(--accent);color:#04211d;border-color:var(--accent)}
-main{flex:1;display:grid;grid-template-columns:310px 1fr 330px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:310px 1fr var(--right-w,330px);min-height:0}
 aside{background:var(--panel);overflow-y:auto;min-height:0}
 #left{border-right:1px solid var(--line);display:flex;flex-direction:column}
-#right{border-left:1px solid var(--line);padding:14px}
+#right{border-left:1px solid var(--line);padding:14px;position:relative}
+#dragHandle{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:5}
+#dragHandle:hover{background:var(--accent);opacity:.35}
 .tabs{display:flex;gap:6px;padding:12px 12px 8px}
 .tabs button{flex:1;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:7px 0;font-family:Bornomala;font-size:16px;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#04211d;border-color:var(--accent)}
@@ -67,7 +69,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .surahHead .bnname{font-size:30px;font-weight:bold}
 .surahHead .meta{color:var(--sub);font-size:16px;margin-top:2px}
 .surahHead .meaning{color:var(--accent);font-size:18px;margin-top:6px}
-.bismillah{text-align:center;font-family:var(--ar-font);font-size:36px;margin:18px 0 4px;line-height:2}
+.bismillah{text-align:center;font-family:IndoPak;font-size:36px;margin:18px 0 4px;line-height:2}
 .bismillahTr{text-align:center;color:var(--sub);font-size:17px;margin-bottom:14px}
 .intro{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:14px 0;font-size:17px;line-height:1.9;white-space:pre-wrap}
 .intro summary{cursor:pointer;font-weight:bold;font-size:18px;color:var(--accent)}
@@ -77,7 +79,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .anum{background:var(--chip);border:1px solid var(--line);color:var(--accent);border-radius:16px;padding:2px 14px;font-size:15px}
 .aplay{background:none;border:1px solid var(--line);color:var(--accent);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px}
 .aplay:hover{border-color:var(--accent)}
-.arabic{font-family:var(--ar-font);font-size:var(--ar-size);line-height:2.15;text-align:right;direction:rtl}
+.arabic{font-family:IndoPak;font-size:var(--ar-size);line-height:2.15;text-align:right;direction:rtl}
 .wbw{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:8px 0}
 .wbw .w{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;text-align:center}
 .wbw .w .a{font-family:IndoPak;font-size:22px}
@@ -86,7 +88,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .srcName{color:var(--gold);font-size:15px;font-weight:bold;margin-bottom:4px}
 .bn{font-family:var(--bn-font);font-size:var(--bn-size);line-height:1.95}
 .ur{font-family:Urdu;font-size:calc(var(--bn-size) + 3px);line-height:2.3;direction:rtl;text-align:right}
-.art{font-family:Amiri;font-size:calc(var(--bn-size) + 4px);line-height:2.1;direction:rtl;text-align:right}
+.art{font-family:var(--ar-font);font-size:calc(var(--bn-size) + 4px);line-height:2.1;direction:rtl;text-align:right}
 details.tafsir{margin-top:8px}
 details.tafsir summary{cursor:pointer;color:var(--accent);font-size:16px}
 details.tafsir .body{margin-top:6px;white-space:pre-wrap}
@@ -178,7 +180,7 @@ details.tafsir .body{padding:14px 10px 4px}
     <div id="sideList"></div>
   </aside>
   <section id="reader"><div class="loading">লোড হচ্ছে…</div></section>
-  <aside id="right">
+  <aside id="right"><div id="dragHandle" title="টেনে চওড়া/সরু করুন"></div>
     <h3>বই বাছাই</h3>
     <input class="search" id="bookSearch" placeholder="তাফসীর খুঁজুন" style="margin:0 0 8px;width:100%">
     <div id="bookList"></div>
@@ -214,7 +216,7 @@ let topicCat=null;
 function wmImg(madani){
   const dark=window.__dark;
   const f=madani?(dark?'madina_dark.png':'madina.png'):(dark?'kaaba_dark.png':'kaaba.png');
-  return `<img class="wm" src="${API}/web/img/${f}" alt="">`;
+  return `<img class="wm" src="${API}/web/img/${f}?v=2" alt="">`;
 }
 function topicStats(id){
   const topics=META.topics.topics;
@@ -323,7 +325,7 @@ async function loadSurah(n,gotoAyah){
   let h=`<div class="readerTop">
     <div class="surahPill" onclick="const d=document.getElementById('introBox');if(d)d.open=!d.open">
       <span class="info">i</span><span>${esc(s.bn)}</span><span class="chev">⌄</span></div>
-    <img class="lantern" src="${API}/web/img/lantern.png" alt=""></div>
+    <img class="lantern" src="${API}/web/img/lantern.png?v=2" alt=""></div>
   <div style="text-align:center;margin:4px 0 10px"><span class="metaPill">${s.madani?'মাদানী':'মাক্কী'}&nbsp; | &nbsp;আয়াত সংখ্যা: ${bn(s.ayahs)}</span></div>
   <div class="surahHead"><div class="meaning">${esc(s.meaning)}</div></div>`;
   if(intro)h+=`<details class="intro" id="introBox"><summary>সূরার ভূমিকা</summary>${esc(intro)}</details>`;
@@ -338,7 +340,7 @@ async function loadSurah(n,gotoAyah){
     for(const id of selected)if(per[id]&&per[id].ar){ar=per[id].ar;break}
     const bmed=(prefs.bookmarks||[]).includes(n+':'+i);
     h+=`<div class="ayah" id="ayah-${i}"><div class="top">
-      <div class="medallion"><img src="${API}/web/img/ayah_frame_star.png" alt=""><span>${bn(i)}</span></div>
+      <div class="medallion"><img src="${API}/web/img/ayah_frame_star.png?v=2" alt=""><span>${bn(i)}</span></div>
       <div class="actPill">
         <button title="শুনুন" onclick="playAyah(${i})">🔊</button>
         <button title="কপি" onclick="copyAyah(${i},this)">⧉</button>
@@ -410,9 +412,9 @@ const THEMES=[
  {id:'moonparchment',label:'Parchment',bg:'#d7c3a0',panel:'#dcc9a4',panel2:'#e3d2b2',card:'#f7efdd',line:'#aa9776',text:'#191919',sub:'#6b5d43',accent:'#006874',chip:'#d3be96',gold:'#8a7a45',logo:'#195139'}
 ];
 const AR_FONTS=[
- ['IndoPak','ইন্দোপাক নাস্তালিক'],['Amiri','আমিরি'],['Scheherazade','শাহরাজাদ'],
+ ['Amiri','আমিরি'],['Scheherazade','শাহরাজাদ'],
  ['SimplifiedArabic','সিমপ্লিফাইড আরবি'],['Aldhabi','আল-যাহাবি'],['Urdu','উর্দু টাইপসেটিং'],
- ['ArialAr','এরিয়াল'],['Playfair','প্লেফেয়ার ডিসপ্লে'],['AyatQuran','আয়াত কুরআন'],['AlMajeed','আল-মাজীদ'],['Muhammadi','মুহাম্মাদি']
+ ['ArialAr','এরিয়াল'],['AyatQuran','আয়াত কুরআন'],['AlMajeed','আল-মাজীদ'],['Muhammadi','মুহাম্মাদি']
 ];
 const BN_FONTS=[
  ['Bornomala','বর্ণমালা'],['Potro','পত্র সান্স বাংলা'],
@@ -447,7 +449,7 @@ $('#themeBtn').onclick=e=>{
 };
 $('#arFontBtn').onclick=e=>{
   showDrop(e.currentTarget,AR_FONTS.map(([f,label])=>
-    `<div class="opt ${(prefs.arFont||'IndoPak')===f?'on':''}" onclick="setArFont('${f}')">
+    `<div class="opt ${(prefs.arFont||'Amiri')===f?'on':''}" onclick="setArFont('${f}')">
      <span style="font-family:${f};font-size:22px">بِسْمِ ٱللَّهِ</span><span>${label}</span></div>`).join(''));
 };
 $('#bnFontBtn').onclick=e=>{
@@ -463,6 +465,27 @@ function setBnFont(f){
   document.documentElement.style.setProperty('--bn-font',f);
   prefs.bnFont=f;savePrefs();closeDrop();
 }
+
+
+// ডান প্যানেলের প্রস্থ মাউসে টেনে বদলানো
+(function(){
+  const saved=localStorage.getItem('qv-right-w');
+  if(saved)document.documentElement.style.setProperty('--right-w',saved+'px');
+  const handle=document.getElementById('dragHandle');
+  handle.addEventListener('mousedown',e=>{
+    e.preventDefault();
+    const move=ev=>{
+      const w=Math.min(640,Math.max(220,innerWidth-ev.clientX));
+      document.documentElement.style.setProperty('--right-w',w+'px');
+    };
+    const up=()=>{
+      removeEventListener('mousemove',move);removeEventListener('mouseup',up);
+      const w=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--right-w'));
+      if(w)localStorage.setItem('qv-right-w',w);
+    };
+    addEventListener('mousemove',move);addEventListener('mouseup',up);
+  });
+})();
 
 // ---------- অডিও ----------
 const audio=$('#audio');
