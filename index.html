@@ -345,7 +345,7 @@ async function loadSurah(n,gotoAyah){
   let h=`<div class="readerTop">
     <div class="surahPill" onclick="const d=document.getElementById('introBox');if(d)d.open=!d.open">
       <span class="info">i</span><span>${esc(s.bn)}</span><span class="chev">⌄</span></div>
-    <img class="lantern" src="${API}/web/img/lantern.png?v=2" alt=""></div>
+</div>
   <div style="text-align:center;margin:4px 0 10px"><span class="metaPill">${s.madani?'মাদানী':'মাক্কী'}&nbsp; | &nbsp;আয়াত সংখ্যা: ${bn(s.ayahs)}</span></div>
   <div class="surahHead"><div class="meaning">${esc(s.meaning)}</div></div>`;
   if(intro)h+=`<details class="intro" id="introBox"><summary>সূরার ভূমিকা</summary>${esc(intro)}</details>`;
