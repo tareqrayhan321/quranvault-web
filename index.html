@@ -167,6 +167,7 @@ details.tafsir .body{padding:14px 10px 4px}
   <div class="sp"></div>
   <button class="hbtn" id="arFontBtn">আরবি ফন্ট</button>
   <button class="hbtn" id="bnFontBtn">বাংলা ফন্ট</button>
+  <button class="hbtn" id="bmBtn">বুকমার্ক</button>
   <button class="hbtn" id="themeBtn">থিম</button>
 </header>
 <main>
@@ -451,6 +452,14 @@ function showDrop(btn,html){
 document.addEventListener('click',e=>{
   if(openDrop&&!openDrop.contains(e.target)&&!e.target.closest('.hbtn'))closeDrop();
 });
+$('#bmBtn').onclick=e=>{
+  const list=prefs.bookmarks||[];
+  const items=list.length?list.map(k=>{
+    const [sn,an]=k.split(':').map(Number);
+    return `<div class="opt" onclick="openSurah(${sn},${an});closeDrop()">সূরা ${META.surahs[sn-1].bn} · আয়াত ${bn(an)}</div>`;
+  }).join(''):'<div class="opt">কোনো বুকমার্ক নেই</div>';
+  showDrop(e.currentTarget,items);
+};
 $('#themeBtn').onclick=e=>{
   showDrop(e.currentTarget,THEMES.map(t=>
     `<div class="opt ${prefs.theme===t.id?'on':''}" onclick="applyTheme('${t.id}');closeDrop()">
