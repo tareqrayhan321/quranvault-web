@@ -158,6 +158,12 @@ details.tafsir summary::-webkit-details-marker{display:none}
 details.tafsir summary .chev{margin-left:auto;width:36px;height:36px;flex:none;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;transition:transform .2s}
 details.tafsir[open] summary .chev{transform:rotate(180deg)}
 details.tafsir .body{padding:14px 10px 4px}
+
+/* স্ক্রলবারের হাতল = লণ্ঠন (তাঁর নির্দেশ 2026-12-30) */
+::-webkit-scrollbar{width:20px;height:20px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background-image:url(https://quran-packs.tareqrayhan1.workers.dev/web/img/lantern.png?v=2);background-repeat:no-repeat;background-position:center;background-size:contain;min-height:64px}
+*{scrollbar-width:auto}
 @media (max-width:1100px){main{grid-template-columns:260px 1fr}#right{display:none}}
 </style>
 </head>
@@ -355,7 +361,6 @@ async function loadSurah(n,gotoAyah){
         <button title="শুনুন" onclick="playAyah(${i})">${ICONS.speaker}</button>
         <button title="কপি" onclick="copyAyah(${i},this)">${ICONS.copy}</button>
         <button title="বুকমার্ক" class="${bmed?'bmed':''}" onclick="toggleBookmark(${i},this)">${bmed?ICONS.bmFill:ICONS.bm}</button>
-        <button title="তাফসীর খুলুন/বন্ধ করুন" onclick="toggleTafsirs(${i})">${ICONS.chev}</button>
       </div></div>`;
     if(ar)h+=`<div class="arabic">${esc(ar)}</div>`;
     const w=wbwByN[i];
