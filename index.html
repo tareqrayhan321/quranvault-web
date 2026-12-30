@@ -232,7 +232,6 @@ details.tafsir[open] summary .chev{transform:rotate(180deg)}
   </aside>
   <section id="reader"><div class="loading">লোড হচ্ছে…</div></section>
   <aside id="right"><div id="dragHandle" title="টেনে চওড়া/সরু করুন"></div>
-    <h3>বই বাছাই</h3>
     <input class="search" id="bookSearch" placeholder="তাফসীর খুঁজুন" style="margin:0 0 8px;width:100%">
     <div id="bookList"></div>
     <h3>সেটিংস</h3>
@@ -349,6 +348,12 @@ function renderBooks(){
     for(const s of META.sources.filter(x=>x.cat===cat)){
       if(q&&!s.name.includes(q))continue;
       h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span>${esc(s.name)}</span></label>`;
+    }
+  }
+  if(!q){
+    // বিষয়ভিত্তিক সেকশন — সোর্স পরে যোগ হবে (তাঁর নির্দেশ, 2026-12-30)
+    for(const t of ['معاجم','إعراب ولغة','غريب ومعاني','أحكام','أسباب النزول']){
+      h+=`<h3 style="font-family:Amiri;font-size:20px">${t}</h3>`;
     }
   }
   $('#bookList').innerHTML=h;
