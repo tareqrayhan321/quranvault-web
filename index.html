@@ -352,10 +352,13 @@ const BOOK_TABS=[
   {id:'gharib',label:'غريب ومعاني',ar:true},
   {id:'ahkam',label:'أحكام',ar:true},
   {id:'asbab',label:'أسباب النزول',ar:true},
+  {id:'lugha',label:'لغة وبلاغة',ar:true},
+  {id:'athar',label:'آثار',ar:true},
+  {id:'uloom',label:'علوم القرآن',ar:true},
 ];
 let bookTab='cat0';
 // বিদ্যমান বইয়ের বিষয়ভিত্তিক ভাগ (2026-12-30, তাঁর অনুমোদন)
-const BOOK_TOPIC={irab:'irab',irabdarwish:'irab',kashshaf:'irab',jassas:'ahkam',asbabwahidi:'asbab'};
+const BOOK_TOPIC={irab:'irab',irabdarwish:'irab',kashshaf:'lugha',abusuud:'lugha',jassas:'ahkam',asbabwahidi:'asbab'};
 function renderBooks(){
   const q=$('#bookSearch').value.trim();
   $('#bookTabs').innerHTML=BOOK_TABS.map(t=>
@@ -365,16 +368,16 @@ function renderBooks(){
   for(const cat of cats){
     if(q)h+=`<h3>${cat===0?'তরজমা ও তাফসীর':'শুধু তাফসীর ও টীকা'}</h3>`;
     if(cat===0&&!q)h+=`<label class="book"><input type="checkbox" ${showWbw?'checked':''} onchange="toggleWbw(this.checked)"><span>শব্দে শব্দে অর্থ</span></label>`;
-    for(const s of META.sources.filter(x=>x.cat===cat&&!BOOK_TOPIC[x.id])){
+    for(const s of META.sources.filter(x=>x.cat===cat&&!BOOK_TOPIC[x.id]&&!x.topic)){
       if(q&&!s.name.includes(q))continue;
-      h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span>${esc(s.name)}</span></label>`;
+      h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span class="${/[\u0600-\u06FF]/.test(s.name)?'ar':''}">${esc(s.name)}</span></label>`;
     }
   }
   if(!q&&!cats.length){
-    const list=META.sources.filter(x=>BOOK_TOPIC[x.id]===bookTab);
+    const list=META.sources.filter(x=>(BOOK_TOPIC[x.id]||x.topic)===bookTab);
     if(list.length){
       for(const s of list){
-        h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span>${esc(s.name)}</span></label>`;
+        h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span class="${/[\u0600-\u06FF]/.test(s.name)?'ar':''}">${esc(s.name)}</span></label>`;
       }
     }else{
       h='<div style="color:var(--sub);padding:6px 2px">এই বিষয়ের সোর্স শীঘ্রই যোগ হবে</div>';
