@@ -1,0 +1,31 @@
+{
+  "name": "QuranVault",
+  "short_name": "QuranVault",
+  "description": "কুরআন তরজমা ও তাফসীর",
+  "lang": "bn",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b2027",
+  "theme_color": "#0b2027",
+  "icons": [
+    {
+      "src": "icon192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

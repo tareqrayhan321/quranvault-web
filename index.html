@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2027">
+<link rel="icon" href="https://quran-packs.tareqrayhan1.workers.dev/web/img/icon192.png">
+<script>
+(function(){
+  var worker=location.hostname.endsWith('workers.dev');
+  var l=document.createElement('link');l.rel='manifest';
+  l.href=worker?'web/manifest.json':'manifest.json';
+  document.head.appendChild(l);
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register(worker?'web/sw.js':'sw.js').catch(function(){});
+  }
+})();
+</script>
 <title>QuranVault — কুরআন তরজমা ও তাফসীর</title>
 <style>
 @font-face{font-family:Bornomala;src:url(https://quran-packs.tareqrayhan1.workers.dev/web/font/bornomala_regular.ttf)}
