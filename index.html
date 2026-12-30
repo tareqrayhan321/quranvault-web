@@ -393,7 +393,7 @@ function renderBooks(){
   $('#bookList').innerHTML=h;
 }
 let curBook=null,curPage=1;
-async function openBook(id,page){
+async function openBook(id,page,hl){
   const b=(window.PBOOKS||[]).find(x=>x.id===id);if(!b)return;
   curBook=b;curPage=Math.min(Math.max(1,page),b.pages);
   const chunk=Math.floor((curPage-1)/50);
@@ -407,10 +407,17 @@ async function openBook(id,page){
       <input type="number" min="1" max="${b.pages}" value="${curPage}" onchange="openBook('${id}',+this.value)">
       <button onclick="openBook('${id}',${curPage+1})">পরের পৃষ্ঠা</button>
       <button onclick="loadSurah(curSurah)">কুরআনে ফিরুন</button></div>`;
-    const clean=esc(pg.text)
+    let clean=esc(pg.text)
       .replace(/&lt;span data-type=&quot;title&quot; id=toc-\d+&gt;/g,'<span class="btitle">')
       .replace(/&lt;\/span&gt;/g,'</span>')
       .replace(/&lt;[a-z][^&]*?&gt;/g,'');
+    if(hl){
+      const pat=normAr(hl).split('').map(c=>{
+        const variants={'ا':'[اأإآٱ]','ه':'[هة]','ي':'[يى]','و':'[وؤ]'}[c]||c;
+        return variants+'[\u064B-\u0652\u0670]*';
+      }).join('');
+      try{clean=clean.replace(new RegExp('('+pat+')','g'),'<mark>$1</mark>')}catch(e){}
+    }
     $('#reader').innerHTML=`<div class="surahHead"><div class="namePill" style="font-family:Amiri;font-size:24px">${esc(b.title)}</div></div>`
       +nav+`<div class="ayah"><div class="bookpage">${clean}</div></div>`+nav;
     $('#reader').scrollTop=0;
@@ -434,7 +441,7 @@ async function searchWord(raw){
       const pages=idx[w];
       if(pages&&pages.length){
         h+=`<div style="padding:6px 2px"><span style="font-family:Amiri;font-size:18px">${esc(b.title)}</span><br>`
-          +pages.slice(0,30).map(pg=>`<button class="pbook" style="display:inline-block;width:auto;padding:2px 10px" onclick="openBook('${b.id}',${pg})">${bn(pg)}</button>`).join('')
+          +pages.slice(0,30).map(pg=>`<button class="pbook" style="display:inline-block;width:auto;padding:2px 10px" onclick="openBook('${b.id}',${pg},'${w}')">${bn(pg)}</button>`).join('')
           +(pages.length>30?` <small>আরও ${bn(pages.length-30)} পৃষ্ঠায়</small>`:'')+'</div>';
       }
     }catch(e){}
