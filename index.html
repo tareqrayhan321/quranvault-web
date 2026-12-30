@@ -501,9 +501,9 @@ const THEMES=[
  {id:'moonparchment',label:'Parchment',bg:'#d7c3a0',panel:'#dcc9a4',panel2:'#e3d2b2',card:'#f7efdd',line:'#aa9776',text:'#191919',sub:'#6b5d43',accent:'#006874',chip:'#d3be96',gold:'#8a7a45',logo:'#195139'}
 ];
 const AR_FONTS=[
- ['Amiri','আমিরি'],['Scheherazade','শাহরাজাদ'],
- ['SimplifiedArabic','সিমপ্লিফাইড আরবি'],['Aldhabi','আল-যাহাবি'],['Urdu','উর্দু টাইপসেটিং'],
- ['ArialAr','এরিয়াল'],['AyatQuran','আয়াত কুরআন'],['AlMajeed','আল-মাজীদ'],['Muhammadi','মুহাম্মাদি']
+ ['Amiri','أميري'],['Scheherazade','شهرزاد'],
+ ['SimplifiedArabic','العربية المبسطة'],['Aldhabi','الذهبي'],
+ ['ArialAr','أريال'],['AyatQuran','آيات القرآن']
 ];
 const BN_FONTS=[
  ['Bornomala','বর্ণমালা'],['Potro','পত্র সান্স বাংলা'],
@@ -587,7 +587,7 @@ $('#themeBtn').onclick=e=>{
 $('#arFontBtn').onclick=e=>{
   showDrop(e.currentTarget,AR_FONTS.map(([f,label])=>
     `<div class="opt ${(prefs.arFont||'Amiri')===f?'on':''}" onclick="setArFont('${f}')">
-     <span style="font-family:${f};font-size:22px">بِسْمِ ٱللَّهِ</span><span>${label}</span></div>`).join(''));
+     <span style="font-family:${f};font-size:22px">بِسْمِ ٱللَّهِ</span><span style="font-family:${f};font-size:20px">${label}</span></div>`).join(''));
 };
 $('#bnFontBtn').onclick=e=>{
   showDrop(e.currentTarget,BN_FONTS.map(([f,label])=>
