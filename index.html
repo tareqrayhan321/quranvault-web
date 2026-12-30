@@ -251,7 +251,7 @@ let selected=prefs.sources||['burhanul'];
 let showWbw=!!prefs.wbw, tafsirOpen=!!prefs.tafsirOpen;
 const cache={};
 async function getJSON(url){if(cache[url])return cache[url];const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();cache[url]=j;return j}
-function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
+function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function srcName(id){const s=META.sources.find(x=>x.id===id);return s?s.name:id}
 let topicCat=null;
@@ -380,7 +380,7 @@ async function loadSurah(n,gotoAyah){
     const per=byN[i]||{};
     let ar='';
     for(const id of selected)if(per[id]&&per[id].ar){ar=per[id].ar;break}
-    const bmed=(prefs.bookmarks||[]).includes(n+':'+i);
+    const bmed=isBookmarked(n,i);
     h+=`<div class="ayah" id="ayah-${i}"><div class="top">
       <div class="medallion"><img src="${API}/web/img/ayah_frame_star.png?v=2" alt=""><span>${bn(i)}</span></div>
       <div class="actPill">
@@ -419,18 +419,66 @@ async function loadSurah(n,gotoAyah){
 function openSurah(n,ayah){loadSurah(n,ayah)}
 function copyAyah(i,btn){
   const el=document.getElementById('ayah-'+i);
-  const ar=el.querySelector('.arabic')?.textContent||'';
-  const bnT=el.querySelector('.srcBlock .bn')?.textContent||'';
+  const ar=el.querySelector('.arabic')?.textContent.trim()||'';
   const s=META.surahs[curSurah-1];
-  navigator.clipboard.writeText(`${ar}\n${bnT}\n— সূরা ${s.bn} ${bn(curSurah)}:${bn(i)} (QuranVault)`);
+  let out=ar+'\n';
+  el.querySelectorAll('.srcBlock').forEach(b=>{
+    const name=b.querySelector('.srcName')?.textContent.trim()||'';
+    const tr=b.querySelector('.bn')?.textContent.trim()||'';
+    if(tr)out+=`\n[${name}]\n${tr}\n`;
+  });
+  out+=`\n— সূরা ${s.bn} ${bn(curSurah)}:${bn(i)} (QuranVault)`;
+  navigator.clipboard.writeText(out);
   btn.innerHTML=ICONS.check;setTimeout(()=>btn.innerHTML=ICONS.copy,1200);
 }
+// অ্যাপের ফোল্ডার-ভিত্তিক বুকমার্ক (Chrome-ধাঁচ, ডিফল্ট ফোল্ডার "সাধারণ")
+function bmList(){
+  // পুরনো ফরম্যাট ("সূরা:আয়াত" স্ট্রিং) থেকে রূপান্তর
+  prefs.bookmarks=(prefs.bookmarks||[]).map(b=>{
+    if(typeof b==='string'){const [sn,an]=b.split(':').map(Number);return {s:sn,a:an,g:'সাধারণ',t:Date.now()}}
+    return b;
+  });
+  return prefs.bookmarks;
+}
+function bmFolders(){
+  const set=new Set(['সাধারণ',...(prefs.bmFolders||[])]);
+  bmList().forEach(b=>set.add(b.g));
+  return [...set];
+}
+function isBookmarked(sn,an){return bmList().some(b=>b.s===sn&&b.a===an)}
 function toggleBookmark(i,btn){
-  prefs.bookmarks=prefs.bookmarks||[];
-  const key=curSurah+':'+i;
-  if(prefs.bookmarks.includes(key)){prefs.bookmarks=prefs.bookmarks.filter(x=>x!==key);btn.innerHTML=ICONS.bm;btn.classList.remove('bmed')}
-  else{prefs.bookmarks.push(key);btn.innerHTML=ICONS.bmFill;btn.classList.add('bmed')}
-  savePrefs();
+  const folders=bmFolders();
+  const cur=bmList().find(b=>b.s===curSurah&&b.a===i);
+  let h=`<div class="opt" style="font-weight:bold;cursor:default">কোন ফোল্ডারে রাখবেন?</div>`;
+  h+=folders.map(g=>`<div class="opt" onclick="setBookmark(${i},'${g.replace(/'/g,"\\'")}')">${cur&&cur.g===g?'✓ ':''}📁 ${esc(g)}</div>`).join('');
+  h+=`<div class="opt" onclick="newBmFolder(${i})">＋ নতুন ফোল্ডার</div>`;
+  if(cur)h+=`<div class="opt" style="color:#e11d48" onclick="removeBookmark(${i})">বুকমার্ক সরান</div>`;
+  showDrop(btn,h);
+}
+function setBookmark(i,g){
+  prefs.bookmarks=bmList().filter(b=>!(b.s===curSurah&&b.a===i));
+  prefs.bookmarks.push({s:curSurah,a:i,g,t:Date.now()});
+  savePrefs();closeDrop();refreshBmIcons();
+}
+function removeBookmark(i){
+  prefs.bookmarks=bmList().filter(b=>!(b.s===curSurah&&b.a===i));
+  savePrefs();closeDrop();refreshBmIcons();
+}
+function newBmFolder(i){
+  const name=prompt('নতুন ফোল্ডারের নাম:');
+  if(!name||!name.trim())return;
+  prefs.bmFolders=[...new Set([...(prefs.bmFolders||[]),name.trim()])];
+  setBookmark(i,name.trim());
+}
+function refreshBmIcons(){
+  document.querySelectorAll('.ayah').forEach(el=>{
+    const i=+el.id.split('-')[1];
+    const btn=el.querySelectorAll('.actPill button')[2];
+    if(!btn)return;
+    const on=isBookmarked(curSurah,i);
+    btn.innerHTML=on?ICONS.bmFill:ICONS.bm;
+    btn.classList.toggle('bmed',on);
+  });
 }
 function toggleTafsirs(i){
   const list=document.querySelectorAll('#ayah-'+i+' details.tafsir');
@@ -483,13 +531,52 @@ function showDrop(btn,html){
 document.addEventListener('click',e=>{
   if(openDrop&&!openDrop.contains(e.target)&&!e.target.closest('.hbtn'))closeDrop();
 });
+let bmOpenFolder=null;
+function renderBmPanel(){
+  const list=bmList();
+  let h='';
+  if(bmOpenFolder===null){
+    h='<div class="opt" style="font-weight:bold;cursor:default">বুকমার্ক ফোল্ডার</div>';
+    for(const g of bmFolders()){
+      const cnt=list.filter(b=>b.g===g).length;
+      h+=`<div class="opt" onclick="bmOpenFolder='${g.replace(/'/g,"\\'")}';renderBmPanel()">📁 ${esc(g)}<span style="margin-left:auto;color:var(--sub)">${bn(cnt)}</span></div>`;
+    }
+    h+=`<div class="opt" onclick="const n=prompt('নতুন ফোল্ডারের নাম:');if(n&&n.trim()){prefs.bmFolders=[...new Set([...(prefs.bmFolders||[]),n.trim()])];savePrefs();renderBmPanel()}">＋ নতুন ফোল্ডার</div>`;
+    if(!list.length)h+='<div class="opt" style="cursor:default;color:var(--sub)">এখনো কোনো বুকমার্ক নেই</div>';
+  }else{
+    const items=list.filter(b=>b.g===bmOpenFolder).sort((x,y)=>x.s-y.s||x.a-y.a);
+    h=`<div class="opt" onclick="bmOpenFolder=null;renderBmPanel()">← ${esc(bmOpenFolder)}</div>`;
+    if(!items.length)h+='<div class="opt" style="cursor:default;color:var(--sub)">এই ফোল্ডারে বুকমার্ক নেই</div>';
+    for(const b of items){
+      h+=`<div class="opt"><span onclick="openSurah(${b.s},${b.a});closeDrop()" style="flex:1">সূরা ${META.surahs[b.s-1].bn} · আয়াত ${bn(b.a)}</span>
+        <span title="মুছুন" style="color:#e11d48;padding:0 6px" onclick="prefs.bookmarks=bmList().filter(x=>!(x.s===${b.s}&&x.a===${b.a}));savePrefs();renderBmPanel();refreshBmIcons()">✕</span></div>`;
+    }
+    if(bmOpenFolder!=='সাধারণ'){
+      h+=`<div class="opt" onclick="renameBmFolder()">✎ ফোল্ডারের নাম বদলান</div>`;
+      h+=`<div class="opt" style="color:#e11d48" onclick="deleteBmFolder()">ফোল্ডার মুছুন (বুকমার্ক 'সাধারণ'-এ যাবে)</div>`;
+    }
+  }
+  document.querySelector('.drop').innerHTML=h;
+}
+function renameBmFolder(){
+  const n=prompt('নতুন নাম:',bmOpenFolder);
+  if(!n||!n.trim()||n.trim()===bmOpenFolder)return;
+  const nn=n.trim();
+  bmList().forEach(b=>{if(b.g===bmOpenFolder)b.g=nn});
+  prefs.bmFolders=(prefs.bmFolders||[]).map(g=>g===bmOpenFolder?nn:g);
+  if(!prefs.bmFolders.includes(nn))prefs.bmFolders.push(nn);
+  bmOpenFolder=nn;savePrefs();renderBmPanel();
+}
+function deleteBmFolder(){
+  if(!confirm(`'${bmOpenFolder}' ফোল্ডার মুছে যাবে। ভেতরের বুকমার্কগুলো 'সাধারণ' ফোল্ডারে চলে যাবে।`))return;
+  bmList().forEach(b=>{if(b.g===bmOpenFolder)b.g='সাধারণ'});
+  prefs.bmFolders=(prefs.bmFolders||[]).filter(g=>g!==bmOpenFolder);
+  bmOpenFolder=null;savePrefs();renderBmPanel();
+}
 $('#bmBtn').onclick=e=>{
-  const list=prefs.bookmarks||[];
-  const items=list.length?list.map(k=>{
-    const [sn,an]=k.split(':').map(Number);
-    return `<div class="opt" onclick="openSurah(${sn},${an});closeDrop()">সূরা ${META.surahs[sn-1].bn} · আয়াত ${bn(an)}</div>`;
-  }).join(''):'<div class="opt">কোনো বুকমার্ক নেই</div>';
-  showDrop(e.currentTarget,items);
+  bmOpenFolder=null;
+  showDrop(e.currentTarget,'');
+  renderBmPanel();
 };
 $('#themeBtn').onclick=e=>{
   showDrop(e.currentTarget,THEMES.map(t=>
