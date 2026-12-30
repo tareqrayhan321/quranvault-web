@@ -40,7 +40,7 @@
 :root{
   --bg:#001a1e;--panel:#06282c;--panel2:#0a3338;--card:#073034;--line:#14545c;
   --text:#eef3f1;--sub:#9fc4c0;--gold:#b3a46b;--accent:#2dd4bf;--chip:#0d4046;
-  --ar-size:34px;--bn-size:19px;--ar-font:Amiri;--bn-font:Bornomala;--logo-light:#eef3f1;
+  --ar-size:23px;--bn-size:19px;--ar-font:Amiri;--bn-font:Bornomala;--logo-light:#eef3f1;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -92,7 +92,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .anum{background:var(--chip);border:1px solid var(--line);color:var(--accent);border-radius:16px;padding:2px 14px;font-size:15px}
 .aplay{background:none;border:1px solid var(--line);color:var(--accent);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px}
 .aplay:hover{border-color:var(--accent)}
-.arabic{font-family:IndoPak;font-size:var(--ar-size);line-height:2.15;text-align:right;direction:rtl}
+.arabic{font-family:IndoPak;font-size:34px;line-height:2.15;text-align:right;direction:rtl}
 .wbw{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:8px 0}
 .wbw .w{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;text-align:center}
 .wbw .w .a{font-family:IndoPak;font-size:22px}
@@ -101,7 +101,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .srcName{color:var(--gold);font-size:15px;font-weight:bold;margin-bottom:4px}
 .bn{font-family:var(--bn-font);font-size:var(--bn-size);line-height:1.95}
 .ur{font-family:Urdu;font-size:calc(var(--bn-size) + 3px);line-height:2.3;direction:rtl;text-align:right}
-.art{font-family:var(--ar-font);font-size:calc(var(--bn-size) + 4px);line-height:2.1;direction:rtl;text-align:right}
+.art{font-family:var(--ar-font);font-size:var(--ar-size);line-height:2.1;direction:rtl;text-align:right}
 details.tafsir{margin-top:8px}
 details.tafsir summary{cursor:pointer;color:var(--accent);font-size:16px}
 details.tafsir .body{margin-top:6px;white-space:pre-wrap}
@@ -262,7 +262,7 @@ let selected=prefs.sources||['burhanul'];
 let showWbw=!!prefs.wbw, tafsirOpen=!!prefs.tafsirOpen;
 const cache={};
 async function getJSON(url){if(cache[url])return cache[url];const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();cache[url]=j;return j}
-function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],arSize:prefs.arSize||34,bnSize:prefs.bnSize||19,voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
+function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],arSize:prefs.arSize||23,bnSize:prefs.bnSize||19,voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function srcName(id){const s=META.sources.find(x=>x.id===id);return s?s.name:id}
 let topicCat=null;
@@ -597,7 +597,7 @@ $('#themeBtn').onclick=e=>{
 };
 $('#arFontBtn').onclick=e=>{
   showDrop(e.currentTarget,
-    `<div class="opt" style="cursor:default"><span>হরফের আকার</span><input type="range" min="24" max="52" value="${prefs.arSize||34}" oninput="setArSize(this.value)" style="flex:1"></div>`
+    `<div class="opt" style="cursor:default"><span>হরফের আকার</span><input type="range" min="18" max="40" value="${prefs.arSize||23}" oninput="setArSize(this.value)" style="flex:1"></div>`
     +AR_FONTS.map(([f,label])=>
     `<div class="opt ${(prefs.arFont||'Amiri')===f?'on':''}" onclick="setArFont('${f}')">
      <span style="font-family:${f};font-size:22px">${label}</span></div>`).join(''));
@@ -798,7 +798,7 @@ $('#tafsirOpen').onchange=e=>{tafsirOpen=e.target.checked;savePrefs();loadSurah(
   applyTheme(prefs.theme==='dark'?'lagoon':(prefs.theme||'lagoon'));
   if(prefs.arFont)document.documentElement.style.setProperty('--ar-font',prefs.arFont);
   if(prefs.bnFont)document.documentElement.style.setProperty('--bn-font',prefs.bnFont);
-if(prefs.arSize)document.documentElement.style.setProperty('--ar-size',prefs.arSize+'px');
+if(prefs.arSize&&prefs.arSize<=40)document.documentElement.style.setProperty('--ar-size',prefs.arSize+'px');
 if(prefs.bnSize)document.documentElement.style.setProperty('--bn-size',prefs.bnSize+'px');
   $('#tafsirOpen').checked=tafsirOpen;
   voiceOptions();renderBooks();
