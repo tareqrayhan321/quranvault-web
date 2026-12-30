@@ -393,7 +393,7 @@ function renderBooks(){
   $('#bookList').innerHTML=h;
 }
 let curBook=null,curPage=1;
-async function openBook(id,page,hl){
+async function openBook(id,page,hl,ayahRef){
   const b=(window.PBOOKS||[]).find(x=>x.id===id);if(!b)return;
   curBook=b;curPage=Math.min(Math.max(1,page),b.pages);
   const chunk=Math.floor((curPage-1)/50);
@@ -411,12 +411,20 @@ async function openBook(id,page,hl){
       .replace(/&lt;span data-type=&quot;title&quot; id=toc-\d+&gt;/g,'<span class="btitle">')
       .replace(/&lt;\/span&gt;/g,'</span>')
       .replace(/&lt;[a-z][^&]*?&gt;/g,'');
-    if(hl){
-      const pat=normAr(hl).split('').map(c=>{
+    const hlWords=new Set();
+    if(hl)hlWords.add(normAr(hl));
+    if(ayahRef&&window._ayahAr&&window._ayahAr[ayahRef]){
+      for(const w of window._ayahAr[ayahRef].split(/\s+/)){
+        const nw=normAr(w);
+        if(nw.length>=3)hlWords.add(nw);
+      }
+    }
+    for(const w of [...hlWords].sort((a,b)=>b.length-a.length)){
+      const pat=w.split('').map(c=>{
         const variants={'ا':'[اأإآٱ]','ه':'[هة]','ي':'[يى]','و':'[وؤ]'}[c]||c;
         return variants+'[\u064B-\u0652\u0670]*';
       }).join('');
-      try{clean=clean.replace(new RegExp('('+pat+')','g'),'<mark>$1</mark>')}catch(e){}
+      try{clean=clean.replace(new RegExp('(?<!<mark>)('+pat+')(?!<\/mark>)','g'),'<mark>$1</mark>')}catch(e){}
     }
     $('#reader').innerHTML=`<div class="surahHead"><div class="namePill" style="font-family:Amiri;font-size:24px">${esc(b.title)}</div></div>`
       +nav+`<div class="ayah"><div class="bookpage">${clean}</div></div>`+nav;
@@ -458,7 +466,7 @@ async function fillMoreBooks(surah,ayah,det){
     try{
       if(!ayahIdxCache[b.id])ayahIdxCache[b.id]=await getJSON(API+'/web/ayahidx/'+b.id+'.json');
       const pg=ayahIdxCache[b.id][surah+':'+ayah];
-      if(pg)h+=`<button class="pbook" onclick="openBook('${b.id}',${pg})">${esc(b.title)} <small>পৃষ্ঠা ${bn(pg)}</small></button>`;
+      if(pg)h+=`<button class="pbook" onclick="openBook('${b.id}',${pg},null,'${surah}:${ayah}')">${esc(b.title)} <small>পৃষ্ঠা ${bn(pg)}</small></button>`;
     }catch(e){}
   }));
   body.innerHTML=h||'কোনো পৃষ্ঠা-বইয়ে এই আয়াতের সূচি পাওয়া যায়নি';
@@ -518,6 +526,7 @@ async function loadSurah(n,gotoAyah){
         <button title="কপি" onclick="copyAyah(${i},this)">${ICONS.copy}</button>
         <button title="বুকমার্ক" class="${bmed?'bmed':''}" onclick="toggleBookmark(${i},this)">${bmed?ICONS.bmFill:ICONS.bm}</button>
       </div></div>`;
+    window._ayahAr=window._ayahAr||{};if(ar)window._ayahAr[n+':'+i]=ar;
     if(ar)h+=`<div class="arabic">${ar.split(/\s+/).map(w=>`<span class="aw" title="অভিধানে খুঁজুন" onclick="wordJump('${esc(w).replace(/'/g,'')}')">${esc(w)}</span>`).join(' ')}</div>`;
     const w=wbwByN[i];
     if(w&&w.pairs&&w.pairs.length){
