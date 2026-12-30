@@ -101,9 +101,10 @@ details.tafsir .body{margin-top:6px;white-space:pre-wrap}
 .setrow{display:flex;align-items:center;justify-content:space-between;padding:7px 2px;font-size:16px}
 .setrow select,.setrow input[type=range]{accent-color:var(--accent)}
 select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-family:Bornomala;font-size:15px;max-width:190px}
-#player{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:14px;z-index:10}
-#player .now{font-size:16px;min-width:170px}
-#player audio{flex:1;height:38px}
+#player{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:40px;padding:4px 8px 4px 14px;margin-left:auto}
+#player .now{font-size:14px;white-space:nowrap;color:var(--sub)}
+#player select{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:5px 8px;font-family:inherit;font-size:14px;max-width:170px}
+#player audio{width:230px;height:32px}
 .pbtn{background:var(--accent);color:#04211d;border:none;border-radius:50%;width:42px;height:42px;font-size:17px;cursor:pointer}
 .loading{text-align:center;color:var(--sub);padding:60px;font-size:19px}
 .verseRef{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:3px 12px;margin:3px;cursor:pointer;font-size:15px}
@@ -177,6 +178,12 @@ details.tafsir .body{padding:14px 10px 4px}
   <div class="sp"></div>
   <button class="hbtn" id="arFontBtn">আরবি ফন্ট</button>
   <button class="hbtn" id="bnFontBtn">বাংলা ফন্ট</button>
+  <div id="player">
+    <button class="pbtn" id="playBtn" title="শুনুন/থামান">▶</button>
+    <div class="now" id="nowPlaying">অডিও</div>
+    <select id="voiceSel" title="কণ্ঠ"></select>
+    <audio id="audio" controls preload="none"></audio>
+  </div>
   <button class="hbtn" id="bmBtn">বুকমার্ক</button>
   <button class="hbtn" id="themeBtn">থিম</button>
 </header>
@@ -201,12 +208,6 @@ details.tafsir .body{padding:14px 10px 4px}
     <div class="setrow"><span>তাফসীর খোলা থাকবে</span><input type="checkbox" id="tafsirOpen"></div>
   </aside>
 </main>
-<div id="player">
-  <button class="pbtn" id="playBtn">▶</button>
-  <div class="now" id="nowPlaying">অডিও</div>
-  <select id="voiceSel"></select>
-  <audio id="audio" controls preload="none"></audio>
-</div>
 <script>
 const $=s=>document.querySelector(s);
 const API=location.hostname.endsWith('workers.dev')?'':'https://quran-packs.tareqrayhan1.workers.dev';
