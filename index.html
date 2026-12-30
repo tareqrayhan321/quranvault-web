@@ -120,8 +120,8 @@ select{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
 .plaque:hover{filter:brightness(1.12)}
 .plaque.on{outline:2px solid var(--accent);outline-offset:-2px}
 .plaque .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);height:118%;opacity:.30;pointer-events:none}
-.plaque .in{position:relative;display:flex;align-items:center;gap:12px;padding:16px 34px;min-height:92px}
-.plaque .meaning{flex:1;color:var(--sub);font-size:16px;line-height:1.7}
+.plaque .in{position:relative;display:flex;align-items:center;gap:12px;padding:16px 26px;min-height:92px}
+.plaque .meaning{flex:1;color:var(--sub);font-size:15px;line-height:1.65}
 .plaque .names{text-align:right;flex:none}
 .plaque .calli{font-family:SurahName;font-size:40px;line-height:1.25;color:var(--text)}
 .plaque .bnname{color:var(--sub);font-size:16px}
@@ -261,7 +261,7 @@ function renderSide(){
   }else if(tab==='juz'){
     for(const j of META.juz){
       const s=META.surahs[j.surah-1];
-      h+=`<div class="plaque" onclick="openSurah(${j.surah},${j.ayah})">
+      h+=`<div class="plaque" onclick="openSurah(${j.surah},${j.ayah})">${wmImg(s.madani)}
         <div class="in"><div class="jnum">${bn(j.juz)}</div>
         <div><div class="jtitle">পারা - ${bn(j.juz)}</div>
         <div class="jsub">শুরু: ${esc(s.bn)} ${bn(j.ayah)}</div></div></div></div>`;
@@ -276,7 +276,7 @@ function renderSide(){
     }else if(topicCat===null){
       for(const r of topics.filter(t=>!t.parent)){
         const st=topicStats(r.id);
-        h+=`<div class="plaque" onclick="topicCat=${r.id};renderSide()">
+        h+=`<div class="plaque" onclick="topicCat=${r.id};renderSide()">${wmImg(true)}
           <div class="in"><div><div class="jtitle">${esc(r.name)}</div>
           <div class="jsub">${bn(st[0])}টি বিষয় · ${bn(st[1])}টি আয়াত</div></div></div></div>`;
       }
