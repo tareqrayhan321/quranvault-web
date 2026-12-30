@@ -705,20 +705,54 @@ function playNext(){
   audio.src=ayahUrl($('#voiceSel').value,curSurah,i);
   markPlaying(i);audio.play();
 }
-function playAyah(i){
-  // আয়াতের বোতাম: ওই আয়াত থেকেই তিলাওয়াত শুরু, তারপর ধারাবাহিক
+const timingsCache={};
+let seekRows=null;
+async function loadTimings(code){
+  if(timingsCache[code])return timingsCache[code];
+  try{
+    const r=await fetch(`${API}/web/timings/${code}.json`);
+    if(r.ok){timingsCache[code]=await r.json();return timingsCache[code]}
+  }catch(e){}
+  return null;
+}
+async function playAyah(i){
+  // আয়াতের বোতাম: অ্যাপের মতো টাইমিং ধরে ওই আয়াত থেকে তিলাওয়াত
   const voice=$('#voiceSel').value;savePrefs();
-  if(ayahUrl(voice,curSurah,i)){
+  if(voice==='if'||voice==='urdu'){
     const s=META.surahs[curSurah-1];
-    playQueue=[];queueIdx=0;
+    playQueue=[];queueIdx=0;seekRows=null;
     for(let k=i;k<=s.ayahs;k++)playQueue.push(k);
     playNext();
     $('#playBtn').innerHTML=ICONS.pause;
-  }else{
-    // এই কণ্ঠে আয়াতভিত্তিক ফাইল নেই — সূরার শুরু থেকে
-    playSurahAudio(0);
+    return;
   }
+  const code=voice==='bayzid'?'bayzid':voice.slice(3);
+  const timings=await loadTimings(code);
+  const rows=timings&&timings[curSurah];
+  playQueue=[];queueIdx=0;
+  if(voice.startsWith('ar:')){
+    const r=META.reciters.find(x=>x.code===code);
+    const tpl=r.pathTemplate||'/sura/%03d.mp3';
+    audio.src=r.base+tpl.replace('%03d',pad3(curSurah));
+  }else{
+    audio.src=`${API}/bn-bayzid-${pad3(curSurah)}.mp3`;
+  }
+  seekRows=rows||null;
+  const row=rows&&rows.find(x=>x[0]===i);
+  const startSec=row?row[1]/1000:0;
+  const doSeek=()=>{try{audio.currentTime=startSec}catch(e){} audio.play()};
+  if(audio.readyState>=1)doSeek();
+  else audio.addEventListener('loadedmetadata',doSeek,{once:true});
+  markPlaying(i);
+  $('#playBtn').innerHTML=ICONS.pause;
 }
+audio.addEventListener('timeupdate',()=>{
+  if(!seekRows||audio.paused)return;
+  const ms=audio.currentTime*1000;
+  let cur=0;
+  for(const [a,t] of seekRows){if(ms>=t)cur=a;else break}
+  if(cur&&cur!==playingAyah)markPlaying(cur);
+});
 audio.addEventListener('ended',()=>{
   if(playQueue.length){queueIdx++;playNext()}
   else{$('#playBtn').innerHTML=ICONS.play;markPlaying(0)}
