@@ -407,8 +407,12 @@ async function openBook(id,page){
       <input type="number" min="1" max="${b.pages}" value="${curPage}" onchange="openBook('${id}',+this.value)">
       <button onclick="openBook('${id}',${curPage+1})">পরের পৃষ্ঠা</button>
       <button onclick="loadSurah(curSurah)">কুরআনে ফিরুন</button></div>`;
+    const clean=esc(pg.text)
+      .replace(/&lt;span data-type=&quot;title&quot; id=toc-\d+&gt;/g,'<span class="btitle">')
+      .replace(/&lt;\/span&gt;/g,'</span>')
+      .replace(/&lt;[a-z][^&]*?&gt;/g,'');
     $('#reader').innerHTML=`<div class="surahHead"><div class="namePill" style="font-family:Amiri;font-size:24px">${esc(b.title)}</div></div>`
-      +nav+`<div class="ayah"><div class="bookpage">${esc(pg.text)}</div></div>`+nav;
+      +nav+`<div class="ayah"><div class="bookpage">${clean}</div></div>`+nav;
     $('#reader').scrollTop=0;
   }catch(e){
     $('#reader').innerHTML='<div class="loading">বইটা লোড হলো না, আবার চেষ্টা করুন</div>';
