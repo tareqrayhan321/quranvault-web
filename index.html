@@ -255,8 +255,8 @@ function renderSide(){
     for(const s of META.surahs){
       if(q&&!(s.bn.includes(q)||s.en.toLowerCase().includes(q)||String(s.n)===q||s.meaning.includes(q)))continue;
       h+=`<div class="plaque ${s.n===curSurah?'on':''}" onclick="openSurah(${s.n})">${wmImg(s.madani)}
-        <div class="in"><div class="meaning">${esc(s.meaning)}</div>
-        <div class="names"><div class="calli">${s.n}</div><div class="bnname">${esc(s.bn)}</div></div></div></div>`;
+        <div class="in" style="justify-content:center">
+        <div class="names" style="text-align:center"><div class="calli">${s.n}</div><div class="bnname">${esc(s.bn)}</div></div></div></div>`;
     }
   }else if(tab==='juz'){
     for(const j of META.juz){
