@@ -587,7 +587,7 @@ $('#themeBtn').onclick=e=>{
 $('#arFontBtn').onclick=e=>{
   showDrop(e.currentTarget,AR_FONTS.map(([f,label])=>
     `<div class="opt ${(prefs.arFont||'Amiri')===f?'on':''}" onclick="setArFont('${f}')">
-     <span style="font-family:${f};font-size:22px">بِسْمِ ٱللَّهِ</span><span style="font-family:${f};font-size:20px">${label}</span></div>`).join(''));
+     <span style="font-family:${f};font-size:22px">${label}</span></div>`).join(''));
 };
 $('#bnFontBtn').onclick=e=>{
   showDrop(e.currentTarget,BN_FONTS.map(([f,label])=>
