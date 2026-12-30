@@ -61,6 +61,10 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .tabs{display:flex;gap:6px;padding:12px 12px 8px}
 .tabs button{flex:1;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:7px 0;font-family:Bornomala;font-size:16px;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#04211d;border-color:var(--accent)}
+.btabs{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 10px}
+.btabs button{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-family:Bornomala;font-size:15px;cursor:pointer}
+.btabs button.ar{font-family:Amiri;font-size:17px}
+.btabs button.on{background:#16a34a;color:#fff;border-color:#16a34a}
 .search{margin:2px 12px 10px;padding:9px 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:Bornomala;font-size:16px;outline:none;width:calc(100% - 24px)}
 .search:focus{border-color:var(--accent)}
 #sideList{overflow-y:auto;flex:1;padding:0 8px 16px}
@@ -233,6 +237,7 @@ details.tafsir[open] summary .chev{transform:rotate(180deg)}
   <section id="reader"><div class="loading">লোড হচ্ছে…</div></section>
   <aside id="right"><div id="dragHandle" title="টেনে চওড়া/সরু করুন"></div>
     <input class="search" id="bookSearch" placeholder="তাফসীর খুঁজুন" style="margin:0 0 8px;width:100%">
+    <div class="btabs" id="bookTabs"></div>
     <div id="bookList"></div>
     <h3>সেটিংস</h3>
     <div class="setrow"><span>তাফসীর খোলা থাকবে</span><input type="checkbox" id="tafsirOpen"></div>
@@ -339,23 +344,31 @@ function showTopic(id){
   }
   $('#reader').innerHTML=h;$('#reader').scrollTop=0;
 }
+const BOOK_TABS=[
+  {id:'cat0',label:'তরজমা ও তাফসীর'},
+  {id:'cat1',label:'শুধু তাফসীর ও টীকা'},
+  {id:'maajim',label:'معاجم',ar:true},
+  {id:'irab',label:'إعراب ولغة',ar:true},
+  {id:'gharib',label:'غريب ومعاني',ar:true},
+  {id:'ahkam',label:'أحكام',ar:true},
+  {id:'asbab',label:'أسباب النزول',ar:true},
+];
+let bookTab='cat0';
 function renderBooks(){
   const q=$('#bookSearch').value.trim();
+  $('#bookTabs').innerHTML=BOOK_TABS.map(t=>
+    `<button class="${t.ar?'ar':''} ${bookTab===t.id?'on':''}" onclick="bookTab='${t.id}';renderBooks()">${t.label}</button>`).join('');
   let h='';
-  for(const cat of [0,1]){
-    h+=`<h3>${cat===0?'তরজমা ও তাফসীর':'শুধু তাফসীর ও টীকা'}</h3>`;
+  const cats=q?[0,1]:(bookTab==='cat0'?[0]:bookTab==='cat1'?[1]:[]);
+  for(const cat of cats){
+    if(q)h+=`<h3>${cat===0?'তরজমা ও তাফসীর':'শুধু তাফসীর ও টীকা'}</h3>`;
     if(cat===0&&!q)h+=`<label class="book"><input type="checkbox" ${showWbw?'checked':''} onchange="toggleWbw(this.checked)"><span>শব্দে শব্দে অর্থ</span></label>`;
     for(const s of META.sources.filter(x=>x.cat===cat)){
       if(q&&!s.name.includes(q))continue;
       h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span>${esc(s.name)}</span></label>`;
     }
   }
-  if(!q){
-    // বিষয়ভিত্তিক সেকশন — সোর্স পরে যোগ হবে (তাঁর নির্দেশ, 2026-12-30)
-    for(const t of ['معاجم','إعراب ولغة','غريب ومعاني','أحكام','أسباب النزول']){
-      h+=`<h3 style="font-family:Amiri;font-size:20px">${t}</h3>`;
-    }
-  }
+  if(!q&&!cats.length)h='<div style="color:var(--sub);padding:6px 2px">এই বিষয়ের সোর্স শীঘ্রই যোগ হবে</div>';
   $('#bookList').innerHTML=h;
 }
 function toggleWbw(on){showWbw=on;savePrefs();loadSurah(curSurah)}
