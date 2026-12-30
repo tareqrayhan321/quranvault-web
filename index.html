@@ -39,7 +39,7 @@ header .sp{flex:1}
 .hbtn{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 16px;font-family:Bornomala;font-size:16px;cursor:pointer}
 .hbtn:hover{border-color:var(--accent)}
 .hbtn.on{background:var(--accent);color:#04211d;border-color:var(--accent)}
-main{flex:1;display:grid;grid-template-columns:310px 1fr var(--right-w,330px);min-height:0}
+main{flex:1;display:grid;grid-template-columns:var(--left-w,310px) 1fr var(--right-w,330px);min-height:0}
 aside{background:var(--panel);overflow-y:auto;min-height:0}
 #left{border-right:1px solid var(--line);display:flex;flex-direction:column}
 #right{border-left:1px solid var(--line);padding:14px;position:relative}
@@ -169,6 +169,22 @@ details.tafsir .body{padding:14px 10px 4px}
 /* পারফরম্যান্স: পর্দার বাইরের অংশ রেন্ডার হয় না */
 .plaque{content-visibility:auto;contain-intrinsic-size:auto 102px}
 .ayah{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* বাটনের প্রফেশনাল লুক (2026-12-30) */
+.hbtn{box-shadow:0 1px 3px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25);transition:all .15s}
+.hbtn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.hbtn:active{transform:translateY(0)}
+.pbtn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 72%,#000));color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35);transition:all .15s;flex:none}
+.pbtn:hover{filter:brightness(1.12);transform:scale(1.06)}
+.pbtn:active{transform:scale(.97)}
+details.tafsir summary{box-shadow:0 1px 3px rgba(0,0,0,.14);transition:border-color .15s}
+details.tafsir summary:hover{border-color:var(--accent)}
+details.tafsir summary .chev{background:linear-gradient(180deg,var(--chip),var(--panel2));border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.3)}
+.actPill{box-shadow:0 1px 4px rgba(0,0,0,.16)}
+#player{box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#left{position:relative}
+#dragLeft{position:absolute;right:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:5}
+#dragLeft:hover{background:var(--accent);opacity:.35}
 @media (max-width:1100px){main{grid-template-columns:260px 1fr}#right{display:none}}
 </style>
 </head>
@@ -179,7 +195,7 @@ details.tafsir .body{padding:14px 10px 4px}
   <button class="hbtn" id="arFontBtn">আরবি ফন্ট</button>
   <button class="hbtn" id="bnFontBtn">বাংলা ফন্ট</button>
   <div id="player">
-    <button class="pbtn" id="playBtn" title="শুনুন/থামান">▶</button>
+    <button class="pbtn" id="playBtn" title="শুনুন/থামান"></button>
     <div class="now" id="nowPlaying">অডিও</div>
     <select id="voiceSel" title="কণ্ঠ"></select>
     <audio id="audio" controls preload="none"></audio>
@@ -188,7 +204,7 @@ details.tafsir .body{padding:14px 10px 4px}
   <button class="hbtn" id="themeBtn">থিম</button>
 </header>
 <main>
-  <aside id="left">
+  <aside id="left"><div id="dragLeft" title="টেনে চওড়া/সরু করুন"></div>
     <div class="tabs">
       <button data-tab="surah" class="on">সূরা</button>
       <button data-tab="juz">পারা</button>
@@ -222,6 +238,8 @@ const ICONS={
  bm:'<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2zm0 15l-5-2.2L7 18V5h10v13z"/></svg>',
  bmFill:'<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg>',
  chev:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
  check:'<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>'
 };
 
@@ -495,6 +513,27 @@ function setBnFont(f){
 }
 
 
+
+// বাম প্যানেলের প্রস্থ মাউসে টেনে বদলানো
+(function(){
+  const saved=localStorage.getItem('qv-left-w');
+  if(saved)document.documentElement.style.setProperty('--left-w',saved+'px');
+  const handle=document.getElementById('dragLeft');
+  handle.addEventListener('mousedown',e=>{
+    e.preventDefault();
+    const move=ev=>{
+      const w=Math.min(560,Math.max(210,ev.clientX));
+      document.documentElement.style.setProperty('--left-w',w+'px');
+    };
+    const up=()=>{
+      removeEventListener('mousemove',move);removeEventListener('mouseup',up);
+      const w=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--left-w'));
+      if(w)localStorage.setItem('qv-left-w',w);
+    };
+    addEventListener('mousemove',move);addEventListener('mouseup',up);
+  });
+})();
+
 // ডান প্যানেলের প্রস্থ মাউসে টেনে বদলানো
 (function(){
   const saved=localStorage.getItem('qv-right-w');
@@ -515,6 +554,7 @@ function setBnFont(f){
   });
 })();
 
+$('#playBtn').innerHTML=ICONS.play;
 // ---------- অডিও ----------
 const audio=$('#audio');
 let playQueue=[],queueIdx=0,playingAyah=0;
@@ -561,10 +601,10 @@ function playSurahAudio(fromAyah){
     for(let i=(fromAyah||1);i<=s.ayahs;i++)playQueue.push(i);
     playNext();
   }
-  $('#playBtn').textContent='⏸';
+  $('#playBtn').innerHTML=ICONS.pause;
 }
 function playNext(){
-  if(queueIdx>=playQueue.length){markPlaying(0);$('#playBtn').textContent='▶';return}
+  if(queueIdx>=playQueue.length){markPlaying(0);$('#playBtn').innerHTML=ICONS.play;return}
   const i=playQueue[queueIdx];
   audio.src=ayahUrl($('#voiceSel').value,curSurah,i);
   markPlaying(i);audio.play();
@@ -576,10 +616,10 @@ function playAyah(i){
 }
 audio.addEventListener('ended',()=>{
   if(playQueue.length){queueIdx++;playNext()}
-  else{$('#playBtn').textContent='▶';markPlaying(0)}
+  else{$('#playBtn').innerHTML=ICONS.play;markPlaying(0)}
 });
-audio.addEventListener('pause',()=>{$('#playBtn').textContent='▶'});
-audio.addEventListener('play',()=>{$('#playBtn').textContent='⏸'});
+audio.addEventListener('pause',()=>{$('#playBtn').innerHTML=ICONS.play});
+audio.addEventListener('play',()=>{$('#playBtn').innerHTML=ICONS.pause});
 $('#playBtn').onclick=()=>{
   if(!audio.paused){audio.pause();return}
   if(audio.src&&audio.currentTime>0){audio.play();return}
