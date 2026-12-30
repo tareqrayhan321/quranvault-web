@@ -671,9 +671,14 @@ function markPlaying(i){
   if(i){const el=document.getElementById('ayah-'+i);if(el){el.classList.add('playing');el.scrollIntoView({block:'center',behavior:'smooth'})}}
   updateNow();
 }
+const EVERYAYAH={maher:'MaherAlMuaiqly128kbps',alafasy:'Alafasy_128kbps',shuraim:'Saood_ash-Shuraym_128kbps',hussary:'Husary_128kbps','siddiq-minshawi':'Minshawy_Murattal_128kbps',juhany:'Abdullaah_3awwaad_Al-Juhaynee_128kbps',ayyub:'Muhammad_Ayyoub_128kbps',dosari:'Yasser_Ad-Dussary_128kbps'};
 function ayahUrl(voice,surah,ayah){
   if(voice==='if')return `https://banglaquran.app/audio/bt/${surah}-${ayah}.mp3`;
   if(voice==='urdu')return `https://www.everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/${pad3(surah)}${pad3(ayah)}.mp3`;
+  if(voice.startsWith('ar:')){
+    const f=EVERYAYAH[voice.slice(3)];
+    if(f)return `https://www.everyayah.com/data/${f}/${pad3(surah)}${pad3(ayah)}.mp3`;
+  }
   return null;
 }
 function playSurahAudio(fromAyah){
@@ -701,9 +706,18 @@ function playNext(){
   markPlaying(i);audio.play();
 }
 function playAyah(i){
-  const voice=$('#voiceSel').value;
-  if(voice==='if'||voice==='urdu')playSurahAudio(i);
-  else playSurahAudio(0);
+  // আয়াতের বোতাম: ওই আয়াত থেকেই তিলাওয়াত শুরু, তারপর ধারাবাহিক
+  const voice=$('#voiceSel').value;savePrefs();
+  if(ayahUrl(voice,curSurah,i)){
+    const s=META.surahs[curSurah-1];
+    playQueue=[];queueIdx=0;
+    for(let k=i;k<=s.ayahs;k++)playQueue.push(k);
+    playNext();
+    $('#playBtn').innerHTML=ICONS.pause;
+  }else{
+    // এই কণ্ঠে আয়াতভিত্তিক ফাইল নেই — সূরার শুরু থেকে
+    playSurahAudio(0);
+  }
 }
 audio.addEventListener('ended',()=>{
   if(playQueue.length){queueIdx++;playNext()}
