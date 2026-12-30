@@ -375,15 +375,67 @@ function renderBooks(){
   }
   if(!q&&!cats.length){
     const list=META.sources.filter(x=>(BOOK_TOPIC[x.id]||x.topic)===bookTab);
-    if(list.length){
-      for(const s of list){
-        h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span class="${/[\u0600-\u06FF]/.test(s.name)?'ar':''}">${esc(s.name)}</span></label>`;
-      }
-    }else{
+    for(const s of list){
+      h+=`<label class="book"><input type="checkbox" ${selected.includes(s.id)?'checked':''} onchange="toggleBook('${s.id}',this.checked)"><span class="${/[\u0600-\u06FF]/.test(s.name)?'ar':''}">${esc(s.name)}</span></label>`;
+    }
+    const pbooks=(window.PBOOKS||[]).filter(b=>b.topic===bookTab);
+    if(bookTab==='maajim'){
+      h+=`<input id="wordSearch" placeholder="শব্দ খুঁজুন… (আরবি)" onkeydown="if(event.key==='Enter')searchWord(this.value)">
+          <div id="wordResults"></div>`;
+    }
+    for(const b of pbooks){
+      h+=`<button class="pbook" onclick="openBook('${b.id}',1)">${esc(b.title)} <small>(${bn(b.pages)} পৃষ্ঠা)</small></button>`;
+    }
+    if(!list.length&&!pbooks.length){
       h='<div style="color:var(--sub);padding:6px 2px">এই বিষয়ের সোর্স শীঘ্রই যোগ হবে</div>';
     }
   }
   $('#bookList').innerHTML=h;
+}
+let curBook=null,curPage=1;
+async function openBook(id,page){
+  const b=(window.PBOOKS||[]).find(x=>x.id===id);if(!b)return;
+  curBook=b;curPage=Math.min(Math.max(1,page),b.pages);
+  const chunk=Math.floor((curPage-1)/50);
+  $('#reader').innerHTML='<div class="loading">লোড হচ্ছে…</div>';
+  try{
+    const data=await getJSON(API+'/web/book/'+id+'/'+chunk+'.json');
+    const pg=data.pages.find(x=>x.p===curPage)||data.pages[0];
+    const nav=`<div class="pagenav">
+      <button onclick="openBook('${id}',${curPage-1})">আগের পৃষ্ঠা</button>
+      <span>পৃষ্ঠা ${bn(curPage)} / ${bn(b.pages)}${pg.vol?' · খণ্ড '+esc(String(pg.vol)):''}${pg.page?' · ছাপা পৃষ্ঠা '+esc(String(pg.page)):''}</span>
+      <input type="number" min="1" max="${b.pages}" value="${curPage}" onchange="openBook('${id}',+this.value)">
+      <button onclick="openBook('${id}',${curPage+1})">পরের পৃষ্ঠা</button>
+      <button onclick="loadSurah(curSurah)">কুরআনে ফিরুন</button></div>`;
+    $('#reader').innerHTML=`<div class="surahHead"><div class="namePill" style="font-family:Amiri;font-size:24px">${esc(b.title)}</div></div>`
+      +nav+`<div class="ayah"><div class="bookpage">${esc(pg.text)}</div></div>`+nav;
+    $('#reader').scrollTop=0;
+  }catch(e){
+    $('#reader').innerHTML='<div class="loading">বইটা লোড হলো না, আবার চেষ্টা করুন</div>';
+  }
+}
+function normAr(w){
+  return w.replace(/[\u064B-\u0652\u0670]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').trim();
+}
+async function searchWord(raw){
+  const w=normAr(raw);const box=$('#wordResults');if(!w||!box)return;
+  box.innerHTML='<div style="color:var(--sub);padding:6px 2px">খুঁজছি…</div>';
+  const hex=w.codePointAt(0).toString(16);
+  const dicts=(window.PBOOKS||[]).filter(b=>b.topic==='maajim');
+  let h='';
+  for(const b of dicts){
+    try{
+      const idx=await getJSON(API+'/web/idx/'+b.id+'/'+hex+'.json');
+      const pages=idx[w];
+      if(pages&&pages.length){
+        h+=`<div style="padding:6px 2px"><span style="font-family:Amiri;font-size:18px">${esc(b.title)}</span><br>`
+          +pages.slice(0,30).map(pg=>`<button class="pbook" style="display:inline-block;width:auto;padding:2px 10px" onclick="openBook('${b.id}',${pg})">${bn(pg)}</button>`).join('')
+          +(pages.length>30?` <small>আরও ${bn(pages.length-30)} পৃষ্ঠায়</small>`:'')+'</div>';
+      }
+    }catch(e){}
+  }
+  box.innerHTML=h||'<div style="color:var(--sub);padding:6px 2px">কোনো অভিধানে পাওয়া গেল না</div>';
 }
 function toggleWbw(on){showWbw=on;savePrefs();loadSurah(curSurah)}
 function toggleBook(id,on){
@@ -837,7 +889,7 @@ $('#tafsirOpen').onchange=e=>{tafsirOpen=e.target.checked;savePrefs();loadSurah(
 if(prefs.arSize&&prefs.arSize<=40)document.documentElement.style.setProperty('--ar-size',prefs.arSize+'px');
 if(prefs.bnSize)document.documentElement.style.setProperty('--bn-size',prefs.bnSize+'px');
   $('#tafsirOpen').checked=tafsirOpen;
-  voiceOptions();renderBooks();
+  voiceOptions();renderBooks();getJSON(API+'/web/books.json').then(b=>{window.PBOOKS=b;renderBooks()}).catch(()=>{});
   const m=location.hash.match(/#(\d+)(?:\/(\d+))?/);
   const start=m?+m[1]:(prefs.last||1);
   loadSurah(Math.min(114,Math.max(1,start)),m&&m[2]?+m[2]:0);
