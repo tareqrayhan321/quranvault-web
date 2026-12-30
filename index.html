@@ -222,8 +222,6 @@ details.tafsir[open] summary .chev{transform:rotate(180deg)}
     <input class="search" id="bookSearch" placeholder="তাফসীর খুঁজুন" style="margin:0 0 8px;width:100%">
     <div id="bookList"></div>
     <h3>সেটিংস</h3>
-    <div class="setrow"><span>আরবি হরফ</span><input type="range" id="arSize" min="24" max="52" value="34"></div>
-    <div class="setrow"><span>বাংলা হরফ</span><input type="range" id="bnSize" min="15" max="26" value="19"></div>
     <div class="setrow"><span>তাফসীর খোলা থাকবে</span><input type="checkbox" id="tafsirOpen"></div>
   </aside>
 </main>
@@ -251,7 +249,7 @@ let selected=prefs.sources||['burhanul'];
 let showWbw=!!prefs.wbw, tafsirOpen=!!prefs.tafsirOpen;
 const cache={};
 async function getJSON(url){if(cache[url])return cache[url];const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();cache[url]=j;return j}
-function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
+function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],arSize:prefs.arSize||34,bnSize:prefs.bnSize||19,voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function srcName(id){const s=META.sources.find(x=>x.id===id);return s?s.name:id}
 let topicCat=null;
@@ -585,12 +583,16 @@ $('#themeBtn').onclick=e=>{
      <span class="dot" style="background:${t.bg}"></span>${t.label}</div>`).join(''));
 };
 $('#arFontBtn').onclick=e=>{
-  showDrop(e.currentTarget,AR_FONTS.map(([f,label])=>
+  showDrop(e.currentTarget,
+    `<div class="opt" style="cursor:default"><span>হরফের আকার</span><input type="range" min="24" max="52" value="${prefs.arSize||34}" oninput="setArSize(this.value)" style="flex:1"></div>`
+    +AR_FONTS.map(([f,label])=>
     `<div class="opt ${(prefs.arFont||'Amiri')===f?'on':''}" onclick="setArFont('${f}')">
      <span style="font-family:${f};font-size:22px">${label}</span></div>`).join(''));
 };
 $('#bnFontBtn').onclick=e=>{
-  showDrop(e.currentTarget,BN_FONTS.map(([f,label])=>
+  showDrop(e.currentTarget,
+    `<div class="opt" style="cursor:default"><span>হরফের আকার</span><input type="range" min="15" max="26" value="${prefs.bnSize||19}" oninput="setBnSize(this.value)" style="flex:1"></div>`
+    +BN_FONTS.map(([f,label])=>
     `<div class="opt ${(prefs.bnFont||'Bornomala')===f?'on':''}" onclick="setBnFont('${f}')">
      <span style="font-family:${f};font-size:19px">${label}</span></div>`).join(''));
 };
@@ -775,14 +777,16 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 });
 $('#sideSearch').oninput=renderSide;
 $('#bookSearch').oninput=renderBooks;
-$('#arSize').oninput=e=>document.documentElement.style.setProperty('--ar-size',e.target.value+'px');
-$('#bnSize').oninput=e=>document.documentElement.style.setProperty('--bn-size',e.target.value+'px');
+function setArSize(v){document.documentElement.style.setProperty('--ar-size',v+'px');prefs.arSize=+v;savePrefs()}
+function setBnSize(v){document.documentElement.style.setProperty('--bn-size',v+'px');prefs.bnSize=+v;savePrefs()}
 $('#tafsirOpen').onchange=e=>{tafsirOpen=e.target.checked;savePrefs();loadSurah(curSurah)};
 (async()=>{
   META=await getJSON(API+'/web/meta.json');
   applyTheme(prefs.theme==='dark'?'lagoon':(prefs.theme||'lagoon'));
   if(prefs.arFont)document.documentElement.style.setProperty('--ar-font',prefs.arFont);
   if(prefs.bnFont)document.documentElement.style.setProperty('--bn-font',prefs.bnFont);
+if(prefs.arSize)document.documentElement.style.setProperty('--ar-size',prefs.arSize+'px');
+if(prefs.bnSize)document.documentElement.style.setProperty('--bn-size',prefs.bnSize+'px');
   $('#tafsirOpen').checked=tafsirOpen;
   voiceOptions();renderBooks();
   const m=location.hash.match(/#(\d+)(?:\/(\d+))?/);
