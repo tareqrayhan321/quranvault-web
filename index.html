@@ -441,6 +441,26 @@ async function searchWord(raw){
   }
   box.innerHTML=h||'<div style="color:var(--sub);padding:6px 2px">কোনো অভিধানে পাওয়া গেল না</div>';
 }
+const ayahIdxCache={};
+async function fillMoreBooks(surah,ayah,det){
+  const body=det.querySelector('.body');
+  const books=(window.PBOOKS||[]).filter(b=>b.topic!=='maajim');
+  if(!books.length){body.textContent='বইয়ের তালিকা এখনো আসেনি';return}
+  let h='';
+  await Promise.all(books.map(async b=>{
+    try{
+      if(!ayahIdxCache[b.id])ayahIdxCache[b.id]=await getJSON(API+'/web/ayahidx/'+b.id+'.json');
+      const pg=ayahIdxCache[b.id][surah+':'+ayah];
+      if(pg)h+=`<button class="pbook" onclick="openBook('${b.id}',${pg})">${esc(b.title)} <small>পৃষ্ঠা ${bn(pg)}</small></button>`;
+    }catch(e){}
+  }));
+  body.innerHTML=h||'কোনো পৃষ্ঠা-বইয়ে এই আয়াতের সূচি পাওয়া যায়নি';
+}
+function wordJump(w){
+  bookTab='maajim';renderBooks();
+  const inp=document.getElementById('wordSearch');
+  if(inp){inp.value=w;searchWord(w);inp.scrollIntoView({block:'center'})}
+}
 function toggleWbw(on){showWbw=on;savePrefs();loadSurah(curSurah)}
 function toggleBook(id,on){
   if(on&&!selected.includes(id))selected.push(id);
@@ -491,7 +511,7 @@ async function loadSurah(n,gotoAyah){
         <button title="কপি" onclick="copyAyah(${i},this)">${ICONS.copy}</button>
         <button title="বুকমার্ক" class="${bmed?'bmed':''}" onclick="toggleBookmark(${i},this)">${bmed?ICONS.bmFill:ICONS.bm}</button>
       </div></div>`;
-    if(ar)h+=`<div class="arabic">${esc(ar)}</div>`;
+    if(ar)h+=`<div class="arabic">${ar.split(/\s+/).map(w=>`<span class="aw" title="অভিধানে খুঁজুন" onclick="wordJump('${esc(w).replace(/'/g,'')}')">${esc(w)}</span>`).join(' ')}</div>`;
     const w=wbwByN[i];
     if(w&&w.pairs&&w.pairs.length){
       h+='<div class="wbw">'+w.pairs.map(p=>`<div class="w"><div class="a">${esc(p.ar)}</div><div class="m">${esc(p.bn)}</div></div>`).join('')+'</div>';
@@ -508,6 +528,7 @@ async function loadSurah(n,gotoAyah){
       if(!block)block='<div class="empty">এই আয়াতে এই কিতাবের ডেটা নেই</div>';
       h+=`<div class="srcBlock"><div class="srcName">${esc(srcName(id))}</div>${block}</div>`;
     }
+    h+=`<details class="tafsir" ontoggle="if(this.open)fillMoreBooks(${n},${i},this)"><summary><span>আরও বইয়ে এই আয়াত...</span><span class="chev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div class="body">লোড হচ্ছে…</div></details>`;
     h+='</div>';
   }
   $('#reader').innerHTML=h;
