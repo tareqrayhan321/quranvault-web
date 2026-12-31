@@ -472,7 +472,7 @@ async function openBook(id,page,hl,ayahRef){
         // মূল পাঠে mark বসিয়ে আবার clean করা
         let out='',prev=0;
         for(const [a,b] of merged){
-          out+=esc(raw.slice(prev,a))+'<mark>'+esc(raw.slice(a,b))+'</mark>';
+          out+=esc(raw.slice(prev,a))+(hl&&!ayahRef?'<mark class="word">':'<mark>')+esc(raw.slice(a,b))+'</mark>';
           prev=b;
         }
         out+=esc(raw.slice(prev));
