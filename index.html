@@ -409,7 +409,7 @@ async function openBook(id,page,hl,ayahRef){
       <button onclick="openBook('${id}',${curPage+1})">পরের পৃষ্ঠা</button>
       <button onclick="loadSurah(curSurah)">কুরআনে ফিরুন</button></div>`;
     let clean=esc(pg.text)
-      .replace(/&lt;span data-type=&quot;title&quot; id=&quot;toc-\d+&quot;&gt;/g,'<span class="btitle">')
+      .replace(/&lt;span data-type=(?:&quot;)?title(?:&quot;)? id=(?:&quot;)?toc-\d+(?:&quot;)?&gt;/g,'<span class="btitle">')
       .replace(/&lt;span[^&]*?&gt;/g,'')
       .replace(/&lt;\/span&gt;/g,'</span>')
       .replace(/&lt;[a-z][^&]*?&gt;/g,'');
@@ -478,7 +478,7 @@ async function openBook(id,page,hl,ayahRef){
         }
         out+=esc(raw.slice(prev));
         clean=out
-          .replace(/&lt;span data-type=&quot;title&quot; id=&quot;toc-\d+&quot;&gt;/g,'<span class="btitle">')
+          .replace(/&lt;span data-type=(?:&quot;)?title(?:&quot;)? id=(?:&quot;)?toc-\d+(?:&quot;)?&gt;/g,'<span class="btitle">')
           .replace(/&lt;span[^&]*?&gt;/g,'')
           .replace(/&lt;\/span&gt;/g,'</span>')
           .replace(/&lt;[a-z][^&]*?&gt;/g,'');
