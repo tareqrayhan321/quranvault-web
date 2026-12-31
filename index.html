@@ -410,9 +410,9 @@ async function openBook(id,page,hl,ayahRef){
       <button onclick="loadSurah(curSurah)">কুরআনে ফিরুন</button></div>`;
     let clean=esc(pg.text)
       .replace(/&lt;span data-type=(?:&quot;)?title(?:&quot;)? id=(?:&quot;)?toc-\d+(?:&quot;)?&gt;/g,'<span class="btitle">')
-      .replace(/&lt;span[^&]*?&gt;/g,'')
+      .replace(/&lt;span(?:[^&]|&quot;)*?&gt;/g,'')
       .replace(/&lt;\/span&gt;/g,'</span>')
-      .replace(/&lt;[a-z][^&]*?&gt;/g,'');
+      .replace(/&lt;[a-z](?:[^&]|&quot;)*?&gt;/g,'');
     // নিখুঁত হাইলাইট: আয়াতের একটানা শব্দ-ধারা পৃষ্ঠায় যেখানে মিলেছে শুধু সেখানেই
     const hlPhrases=[];
     if(hl)hlPhrases.push([normAr(hl)]);
@@ -479,9 +479,9 @@ async function openBook(id,page,hl,ayahRef){
         out+=esc(raw.slice(prev));
         clean=out
           .replace(/&lt;span data-type=(?:&quot;)?title(?:&quot;)? id=(?:&quot;)?toc-\d+(?:&quot;)?&gt;/g,'<span class="btitle">')
-          .replace(/&lt;span[^&]*?&gt;/g,'')
+          .replace(/&lt;span(?:[^&]|&quot;)*?&gt;/g,'')
           .replace(/&lt;\/span&gt;/g,'</span>')
-          .replace(/&lt;[a-z][^&]*?&gt;/g,'');
+          .replace(/&lt;[a-z](?:[^&]|&quot;)*?&gt;/g,'');
       }
     }
     $('#reader').innerHTML=`<div class="surahHead"><div class="namePill" style="font-family:Amiri;font-size:24px">${esc(b.title)}</div></div>`
