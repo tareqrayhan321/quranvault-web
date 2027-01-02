@@ -250,6 +250,20 @@ details.tafsir[open] summary .chev{transform:rotate(180deg)}
 <script>
 const $=s=>document.querySelector(s);
 const API=location.hostname.endsWith('workers.dev')?'':'https://quran-packs.tareqrayhan1.workers.dev';
+// ডেটা-রুট স্বাক্ষরিত অনুরোধে (2027-01-02, তাঁর নির্দেশে নিরাপত্তা) —
+// সরাসরি লিংক ধরে ডেটা টানা বন্ধ; স্বাক্ষর ৫-মিনিটের জানালায় বাঁধা।
+const _kp=[110,107,106,59,56,99,107,98,111,99,105,109,110,107,104,59,99,63,110,62,63,109,62,110,106,59,56,56,62,99,62,62,105,108,107,57,105,98,105,62,104,56,111,109,110,111,62,63,110,105,109,63,99,109,59,108,106,57,107,99,105,62,106,60];
+let _kPromise=null;
+function _signKey(){if(!_kPromise){const k=String.fromCharCode(..._kp.map(x=>x^0x5A));_kPromise=crypto.subtle.importKey('raw',new TextEncoder().encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign'])}return _kPromise}
+async function signedFetch(url){
+  const path=new URL(url,location.href).pathname.replace(/^\/+/, '');
+  const bucket=Math.floor(Date.now()/300000);
+  const key=await _signKey();
+  const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(path+'.'+bucket));
+  const hex=[...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return fetch(url,{headers:{'X-QV-Sig':bucket+'.'+hex}});
+}
+
 const BN='০১২৩৪৫৬৭৮৯';const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
 const pad3=n=>String(n).padStart(3,'0');
 const URDU=new Set(['kathirur','tafheemur','majidi','marifulur','kandhelvi','bayanisrar','bayanthanvi','fizilal']);
@@ -270,7 +284,7 @@ let prefs=JSON.parse(localStorage.getItem('qv-web')||'{}');
 let selected=prefs.sources||['burhanul'];
 let showWbw=!!prefs.wbw, tafsirOpen=!!prefs.tafsirOpen;
 const cache={};
-async function getJSON(url){if(cache[url])return cache[url];const r=await fetch(url);if(!r.ok)throw new Error(url);const j=await r.json();cache[url]=j;return j}
+async function getJSON(url){if(cache[url])return cache[url];const r=await signedFetch(url);if(!r.ok)throw new Error(url);const j=await r.json();cache[url]=j;return j}
 function savePrefs(){prefs={sources:selected,wbw:showWbw,tafsirOpen,theme:prefs.theme||'lagoon',arFont:prefs.arFont,bnFont:prefs.bnFont,bookmarks:prefs.bookmarks||[],bmFolders:prefs.bmFolders||[],arSize:prefs.arSize||23,bnSize:prefs.bnSize||19,voice:$('#voiceSel').value,last:curSurah};localStorage.setItem('qv-web',JSON.stringify(prefs))}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function srcName(id){const s=META.sources.find(x=>x.id===id);return s?s.name:id}
@@ -557,7 +571,7 @@ async function loadSurah(n,gotoAyah){
   let wbw=null;
   if(showWbw){try{wbw=await getJSON(`${API}/web/api/wbw/${n}.json`)}catch(e){}}
   let intro='';
-  try{const r=await fetch(`${API}/web/intro/${n}.txt`);if(r.ok)intro=await r.text()}catch(e){}
+  try{const r=await signedFetch(`${API}/web/intro/${n}.txt`);if(r.ok)intro=await r.text()}catch(e){}
   const byN={};
   for(const id of selected){
     const d=datas[id];if(!d)continue;
@@ -917,7 +931,7 @@ let seekRows=null;
 async function loadTimings(code){
   if(timingsCache[code])return timingsCache[code];
   try{
-    const r=await fetch(`${API}/web/timings/${code}.json`);
+    const r=await signedFetch(`${API}/web/timings/${code}.json`);
     if(r.ok){timingsCache[code]=await r.json();return timingsCache[code]}
   }catch(e){}
   return null;
