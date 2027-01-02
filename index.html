@@ -374,6 +374,7 @@ const BOOK_TABS=[
   {id:'athar',label:'آثار',ar:true},
   {id:'uloom',label:'علوم القرآن',ar:true},
   {id:'tafsir',label:'تفسير',ar:true},
+  {id:'jalalayn',label:'জালালাইন প্যাকেজ'},
 ];
 let bookTab='cat0';
 // বিদ্যমান বইয়ের বিষয়ভিত্তিক ভাগ (2026-12-30, তাঁর অনুমোদন)
@@ -1007,7 +1008,7 @@ $('#tafsirOpen').onchange=e=>{tafsirOpen=e.target.checked;savePrefs();loadSurah(
 if(prefs.arSize&&prefs.arSize<=40)document.documentElement.style.setProperty('--ar-size',prefs.arSize+'px');
 if(prefs.bnSize)document.documentElement.style.setProperty('--bn-size',prefs.bnSize+'px');
   $('#tafsirOpen').checked=tafsirOpen;
-  voiceOptions();renderBooks();getJSON(API+'/web/books.json').then(b=>{window.PBOOKS=b;renderBooks()}).catch(()=>{});
+  voiceOptions();renderBooks();getJSON(API+'/web/books.json?v=81').then(b=>{window.PBOOKS=b;renderBooks()}).catch(()=>{});
   const m=location.hash.match(/#(\d+)(?:\/(\d+))?/);
   const start=m?+m[1]:(prefs.last||1);
   loadSurah(Math.min(114,Math.max(1,start)),m&&m[2]?+m[2]:0);
